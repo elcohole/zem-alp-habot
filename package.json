@@ -1,15 +1,19 @@
 {
-  "name": "zem-bot",
-  "version": "1.0.0",
+  "name": "startuparea-zem-bot",
+  "version": "2.0.0",
+  "private": true,
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "check": "node --check index.js && node --check lib/config.js && node --check lib/db.js && node --check lib/zem.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
-    "discord.js": "^14.14.1",
     "@supabase/supabase-js": "^2.39.0",
-    "node-cron": "^3.0.3",
+    "discord.js": "^14.14.1",
     "dotenv": "^16.4.5"
   }
 }

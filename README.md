@@ -1,26 +1,87 @@
-# Zem Bot — Setup
+# StartupArea Zem Bot
 
-A separate bot from Paysy. Commands: /forexprice, /forexalert, /ask — plus it auto-replies whenever someone types "zem" in chat.
+Zem is the AI assistant for StartupArea. This version replaces the original CryptoArea forex/trading functionality with startup mentoring, idea reviews, pitch feedback, startup showcases and founder networking.
 
-## 1\. Database
+## Features
 
-In Supabase SQL Editor, run schema.sql (just adds one new table, safe to run even though you already have other tables from Paysy).
+| Command | Purpose |
+| --- | --- |
+| `/ask` | Ask questions about startups, business, products or technology |
+| `/idea` | Review and improve a startup idea |
+| `/pitch` | Get constructive feedback on a startup pitch |
+| `/resources` | Get tools and resources for a topic |
+| `/startup` | Submit a startup to the community showcase |
+| `/profile` | Create or update a builder profile |
+| `/cofounder` | Search member profiles by role, skill or what they need |
+| `/feedback` | Send private feedback to the StartupArea team |
+| `/help` | Show the command list |
 
-## 2\. Deploy on Render (same as Paysy)
+Zem also responds when a member directly mentions the bot. It no longer responds whenever someone simply types the word `zem`.
 
-1. Create a new GitHub repo, upload this whole folder
-2. Render → New + → Web Service → Free plan → connect the repo
-3. Build command: npm install / Start command: npm start
-4. Add these Environment Variables:
+## Requirements
 
-DISCORD\_TOKEN=DISCORD\_CLIENT\_ID=GUILD\_ID=FOREX\_ALERTS\_CHANNEL\_ID=1550462727988977815
-ECONOMIC\_CALENDAR\_CHANNEL\_ID=NVIDIA\_API\_KEY=R6
-SUPABASE\_URL=SUPABASE\_SECRET\_KEY=(your Supabase secret key from before)
+- Node.js 20 or newer
+- A Discord application and bot
+- An NVIDIA API key compatible with the NVIDIA Integrate chat-completions endpoint
+- Supabase project (required for `/startup`, `/profile`, `/cofounder` and `/feedback`)
 
-5. Deploy, watch logs for "Logged in as ..." and "Slash commands registered."
-6. Set up a second UptimeRobot monitor pinging THIS bot's Render URL too (separate from Paysy's), so it doesn't sleep.
+## 1. Configure environment variables
 
-## 3\. Invite the bot
+Copy `.env.example` to `.env` locally and fill in:
 
-Developer Portal → your Zem app → OAuth2 → URL Generator → check "bot" + "applications.commands" → permission "Send Messages" → open link → add to Cryptoarea.
+- `DISCORD_TOKEN`
+- `DISCORD_CLIENT_ID`
+- `GUILD_ID`
+- `NVIDIA_API_KEY`
+- `SUPABASE_URL`
+- `SUPABASE_SECRET_KEY`
 
+`NVIDIA_MODEL` is optional and defaults to the model used by the previous Zem bot. If that model is not enabled for your NVIDIA account, set it to a model available in your NVIDIA API catalog.
+
+Never commit `.env` or share your Discord token, NVIDIA key or Supabase secret key.
+
+## 2. Set up Supabase
+
+Open the Supabase SQL Editor and run the complete contents of `schema.sql`.
+
+The bot uses the Supabase secret/service key from its server environment. Keep it private. The database tables have Row Level Security enabled; do not add public access policies for the service key.
+
+If Supabase is not configured, AI commands still work, but database-backed commands explain that setup is required.
+
+## 3. Install and run
+
+```bash
+npm install
+npm run check
+npm start
+```
+
+## 4. Discord Developer Portal
+
+In your Discord application's Bot settings:
+
+1. Enable the `Message Content Intent` only if you want the bot to read message content. The current bot only needs message content to detect direct mentions and read the text accompanying them.
+2. In OAuth2 URL Generator, select `bot` and `applications.commands`.
+3. Grant the bot permission to view channels, send messages, embed links and use application commands.
+4. Invite it to your StartupArea server.
+
+The bot uses guild-scoped slash commands, so set `GUILD_ID` to the StartupArea server ID. Commands are registered when the bot starts.
+
+## 5. Deploy on Render
+
+Create a Web Service connected to this repository:
+
+- Build command: `npm install`
+- Start command: `npm start`
+
+Add the environment variables from `.env.example` in Render's Environment settings. Render provides `PORT` automatically.
+
+The bot exposes `/health` and `/` for a basic health check. A web health check does not guarantee a free hosting plan will keep a service awake; hosting sleep policies depend on the provider and plan.
+
+## Notes
+
+- Forex price commands, forex alerts and the economic calendar have been removed.
+- Existing `forex_alerts` data is not deleted by this project. The new bot simply no longer reads or writes that table.
+- `/profile` information is visible to members who use `/cofounder`; tell members this when inviting them to create a profile.
+- `/feedback` is stored in Supabase. Review the `community_feedback` table as an administrator.
+- Startup submissions are stored in `startup_projects`.
